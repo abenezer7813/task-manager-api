@@ -177,3 +177,14 @@ Authorization: Bearer {{userLogin.response.body.accessToken}}
 ### Try Accessing Another User's Task (Expect 404)
 GET {{baseUrl}}/tasks/999999
 Authorization: Bearer {{userLogin.response.body.accessToken}}
+### Upload a file
+POST {{baseUrl}}/uploads
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="sample.png"
+Content-Type: image/png
+
+< ./sample.png
+--WebAppBoundary-->
