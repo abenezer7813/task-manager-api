@@ -1,0 +1,64 @@
+
+@baseUrl = http://localhost:3000/api
+
+### Register normal user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Abenezer",
+  "email": "abenezer@example.com",
+  "password": "password123"
+}
+
+###
+
+### Login normal user
+# @name userLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "abenezer@example.com",
+  "password": "password123"
+}
+
+###
+
+### Login administrator
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "AdminPassword123!"
+}
+
+###
+
+### Access users without token - expect 401
+GET {{baseUrl}}/users
+
+###
+
+### Access users with normal user token - expect 403
+GET {{baseUrl}}/users
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+###
+
+### Access users with administrator token - expect 200
+GET {{baseUrl}}/users
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+###
+
+### Invalid login - expect 401
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "abenezer@example.com",
+  "password": "wrongpassword"
+}
