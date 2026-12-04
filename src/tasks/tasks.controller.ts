@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -8,9 +9,7 @@ import {
   Param,
   ParseIntPipe,
   Req,
-  UsePipes,
-  ValidationPipe,
-  ForbiddenException,
+  UseGuards,
 } from '@nestjs/common';
 
 import type { Request } from 'express';
@@ -19,68 +18,56 @@ import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { UserRole } from '../users/interfaces/user.interface.js';
+
 interface AuthenticatedRequest extends Request {
   user: {
-    userId: number;
+    userId: string;
     email: string;
-    role: 'user' | 'staff';
+    role: UserRole;
   };
 }
 
 @Controller('tasks')
-@UsePipes(
-  new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }),
-)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
-  // POST /tasks
+  // Create a task for the authenticated user
   @Post()
   create(
     @Body() createTaskDto: CreateTaskDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.tasksService.create(
-      createTaskDto,
-      req.user.userId,
-    );
+    return this.tasksService.create(createTaskDto, req.user.userId);
   }
 
-  // GET /tasks/mine
+  // Get tasks belonging to the authenticated user
   @Get('mine')
   findMine(@Req() req: AuthenticatedRequest) {
     return this.tasksService.findMine(req.user.userId);
   }
 
-  // GET /tasks/all
+  // Only administrators can view all tasks
   @Get('all')
-  findAll(@Req() req: AuthenticatedRequest) {
-    if (req.user.role !== 'staff') {
-      throw new ForbiddenException(
-        'Only staff members can view all tasks',
-      );
-    }
-
+  @Roles(UserRole.ADMIN)
+  findAll() {
     return this.tasksService.findAll();
   }
 
-  // GET /tasks/:id
+  // Get one task belonging to the authenticated user
   @Get(':id')
   findOne(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.tasksService.findOneForOwner(
-      id,
-      req.user.userId,
-    );
+    return this.tasksService.findOneForOwner(id, req.user.userId);
   }
 
-  // PATCH /tasks/:id
+  // Update a task belonging to the authenticated user
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -94,7 +81,7 @@ export class TasksController {
     );
   }
 
-  // DELETE /tasks/:id
+  // Delete a task belonging to the authenticated user
   @Delete(':id')
   remove(
     @Param('id', ParseIntPipe) id: number,
@@ -102,8 +89,6 @@ export class TasksController {
   ) {
     this.tasksService.remove(id, req.user.userId);
 
-    return {
-      message: 'Task deleted successfully',
-    };
+    return { message: 'Task deleted successfully' };
   }
 }
