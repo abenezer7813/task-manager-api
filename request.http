@@ -1,6 +1,10 @@
 
 @baseUrl = http://localhost:3000/api
 
+### ==========================================
+### AUTHENTICATION
+### ==========================================
+
 ### Register normal user
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
@@ -35,26 +39,42 @@ Content-Type: application/json
   "password": "AdminPassword123!"
 }
 
-###
+### ==========================================
+### USER MANAGEMENT
+### ==========================================
 
-### Access users without token - expect 401
+### Get all users (Admin only)
 GET {{baseUrl}}/users
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
 
 ###
 
-### Access users with normal user token - expect 403
-GET {{baseUrl}}/users
-Authorization: Bearer PASTE_USER_TOKEN_HERE
+### Get user by ID (Admin only)
+GET {{baseUrl}}/users/REPLACE_WITH_USER_ID
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
 
 ###
 
-### Access users with administrator token - expect 200
-GET {{baseUrl}}/users
-Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+### Update user (Admin only)
+PATCH {{baseUrl}}/users/REPLACE_WITH_USER_ID
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Updated User"
+}
 
 ###
 
-### Invalid login - expect 401
+### Delete user (Admin only)
+DELETE {{baseUrl}}/users/REPLACE_WITH_USER_ID
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+
+### ==========================================
+### AUTHENTICATION ERROR TESTS
+### ==========================================
+
+### Invalid login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -62,3 +82,98 @@ Content-Type: application/json
   "email": "abenezer@example.com",
   "password": "wrongpassword"
 }
+
+###
+
+### Access users with normal user token (Expect 403)
+GET {{baseUrl}}/users
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+
+###
+
+### Access users without token (Expect 401)
+GET {{baseUrl}}/users
+
+### ==========================================
+### TASK MANAGEMENT
+### ==========================================
+
+### Add your teammate's task endpoints here
+
+
+
+
+
+### ==========================================
+### TASK MANAGEMENT
+### ==========================================
+
+### Create Task
+# @name createTask
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Complete NestJS integration",
+  "description": "Integrate authentication and task management modules"
+}
+
+###
+
+### Get My Tasks
+GET {{baseUrl}}/tasks/mine
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+
+###
+
+### Get Task By ID
+GET {{baseUrl}}/tasks/{{createTask.response.body.id}}
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+
+###
+
+### Update Task
+PATCH {{baseUrl}}/tasks/{{createTask.response.body.id}}
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Complete NestJS project integration",
+  "description": "Updated task description"
+}
+
+###
+
+### Get All Tasks (Admin Only)
+GET {{baseUrl}}/tasks/all
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+
+###
+
+### Delete Task
+DELETE {{baseUrl}}/tasks/{{createTask.response.body.id}}
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+
+###
+
+### Try Creating Task Without Token (Expect 401)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Unauthorized task",
+  "description": "This request should fail"
+}
+
+###
+
+### Try Accessing All Tasks As Normal User (Expect 403)
+GET {{baseUrl}}/tasks/all
+Authorization: Bearer {{userLogin.response.body.accessToken}}
+
+###
+
+### Try Accessing Another User's Task (Expect 404)
+GET {{baseUrl}}/tasks/999999
+Authorization: Bearer {{userLogin.response.body.accessToken}}
