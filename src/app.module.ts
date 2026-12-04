@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
+import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true }),
@@ -13,7 +14,7 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware.j
       ttl: 60,
       limit: 10,
     }]),
-    UsersModule, AuthModule],
+    UsersModule, AuthModule,TasksModule],
   controllers: [AppController],
   providers: [AppService],
 })

@@ -11,6 +11,7 @@ import {
   UsePipes,
   ValidationPipe,
   ForbiddenException,
+  UseGuards,
 } from '@nestjs/common';
 
 import type { Request } from 'express';
@@ -18,23 +19,17 @@ import type { Request } from 'express';
 import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 interface AuthenticatedRequest extends Request {
   user: {
-    userId: number;
+    userId: string;
     email: string;
-    role: 'user' | 'staff';
+    role: 'user' | 'admin';
   };
 }
-
+@UseGuards(JwtAuthGuard)
 @Controller('tasks')
-@UsePipes(
-  new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }),
-)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
@@ -59,9 +54,9 @@ export class TasksController {
   // GET /tasks/all
   @Get('all')
   findAll(@Req() req: AuthenticatedRequest) {
-    if (req.user.role !== 'staff') {
+    if (req.user.role !== 'admin') {
       throw new ForbiddenException(
-        'Only staff members can view all tasks',
+        'Only admin users can view all tasks',
       );
     }
 
